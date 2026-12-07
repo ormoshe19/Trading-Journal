@@ -9,6 +9,44 @@ const defaultChecklist = {
   risk: false,
 };
 
+const assetOptions = ["NQ", "MNQ", "ES", "MES"];
+const setupOptions = ["Absorption", "Momentum", "IFVG"];
+
+function TradeFieldSelect({ id, value, options, onChange, style }) {
+  const [custom, setCustom] = useState(false);
+  const isCustom = custom || (value !== "" && !options.includes(value));
+  const customOption = "__custom__";
+
+  return (
+    <>
+      <select
+        id={id}
+        style={style}
+        value={isCustom ? customOption : value}
+        onChange={(event) => {
+          const selected = event.target.value;
+          setCustom(selected === customOption);
+          onChange(selected === customOption ? "" : selected);
+        }}
+      >
+        <option value="">Select…</option>
+        {options.map((option) => (
+          <option key={option} value={option}>{option}</option>
+        ))}
+        <option value={customOption}>Custom…</option>
+      </select>
+      {isCustom && (
+        <input
+          aria-label={id === "trade-asset" ? "Custom asset" : "Custom setup"}
+          style={{ ...style, marginTop: 6 }}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+    </>
+  );
+}
+
 function Trades({
   trades,
   setTrades,
@@ -16,6 +54,7 @@ function Trades({
   analyticsMode = false,
   activeJournal = "main",
 }) {
+  const [formVersion, setFormVersion] = useState(0);
   const [asset, setAsset] = useState("");
   const [entryPrice, setEntryPrice] = useState("");
   const [exitPrice, setExitPrice] = useState("");
@@ -29,6 +68,7 @@ function Trades({
   const [positionSize, setPositionSize] = useState("");
   const [setupTag, setSetupTag] = useState("");
   const [imageData, setImageData] = useState([]);
+  const [saveError, setSaveError] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [expandedTradeId, setExpandedTradeId] = useState(null);
   const [filter, setFilter] = useState("ALL");
@@ -157,6 +197,8 @@ const uploadImage = async () => {
   };
 
   const resetForm = () => {
+    setFormVersion((version) => version + 1);
+    setSaveError("");
     setAsset("");
     setEntryPrice("");
     setExitPrice("");
@@ -447,6 +489,7 @@ const handlePaste = (e) => {
 };
 
   const handleSave = async () => {
+    setSaveError("");
     // optional warning only (no blocking)
 if (!Object.values(checklist).every(Boolean)) {
   console.warn("Checklist not fully completed");
@@ -490,7 +533,18 @@ if (!Object.values(checklist).every(Boolean)) {
       ? trades.find((t) => t.id === editingId)?.aiInsights || []
       : [];
 
-const imageUrls = await uploadImage();
+    let imageUrls;
+    try {
+      imageUrls = await uploadImage();
+    } catch (error) {
+      console.error("Trade image upload failed", error);
+      setSaveError(
+        error?.code === "storage/unauthorized"
+          ? "Your account does not have permission to upload this screenshot. The trade was not saved."
+          : "The screenshot upload failed. The trade was not saved. Please try again."
+      );
+      return;
+    }
     const tradeData = {
       id: editingId || Date.now(),
       journalId: activeJournal,
@@ -548,6 +602,7 @@ if (editingId) {
   };
 
   const editTrade = (trade) => {
+    setFormVersion((version) => version + 1);
     setAsset(trade.asset || "");
     setEntryPrice(String(trade.entryPrice ?? ""));
     setExitPrice(String(trade.exitPrice ?? ""));
@@ -695,8 +750,15 @@ setCommission(String(trade.commission ?? ""));
             }}
           >
             <div>
-              <div style={labelStyle}>Asset</div>
-              <input style={inputStyle} value={asset} onChange={(e) => setAsset(e.target.value)} placeholder="MNQ / NQ / MES / ES" />
+              <label htmlFor="trade-asset" style={{ ...labelStyle, display: "block" }}>Asset</label>
+              <TradeFieldSelect
+                key={`trade-asset-${formVersion}`}
+                id="trade-asset"
+                style={inputStyle}
+                value={asset}
+                onChange={setAsset}
+                options={assetOptions}
+              />
             </div>
 
             <div>
@@ -709,8 +771,15 @@ setCommission(String(trade.commission ?? ""));
             </div>
 
             <div>
-              <div style={labelStyle}>Setup / Strategy Tag</div>
-              <input style={inputStyle} value={setupTag} onChange={(e) => setSetupTag(e.target.value)} placeholder="5M IFVG / Sweep / Reclaim" />
+              <label htmlFor="trade-setup" style={{ ...labelStyle, display: "block" }}>Setup / Strategy Tag</label>
+              <TradeFieldSelect
+                key={`trade-setup-${formVersion}`}
+                id="trade-setup"
+                style={inputStyle}
+                value={setupTag}
+                onChange={setSetupTag}
+                options={setupOptions}
+              />
             </div>
 
             <div>
@@ -729,8 +798,21 @@ setCommission(String(trade.commission ?? ""));
             </div>
 
             <div>
-              <div style={labelStyle}>Date</div>
-              <input type="date" style={inputStyle} value={tradeDate} onChange={(e) => setTradeDate(e.target.value)} />
+              <label htmlFor="trade-date" style={{ ...labelStyle, display: "block" }}>Date</label>
+              <input
+                id="trade-date"
+                type="date"
+                style={{ ...inputStyle, colorScheme: "dark" }}
+                value={tradeDate}
+                onChange={(e) => setTradeDate(e.target.value)}
+                onClick={(e) => {
+                  try {
+                    e.currentTarget.showPicker?.();
+                  } catch {
+                    // The native calendar control remains available.
+                  }
+                }}
+              />
             </div>
 
             <div>
@@ -914,6 +996,7 @@ setCommission(String(trade.commission ?? ""));
 )}
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            {saveError && <div role="alert" style={{ color: "#fca5a5" }}>{saveError}</div>}
             <button onClick={handleSave} style={TinyButton("linear-gradient(135deg, rgba(139,92,246,0.95), rgba(78,161,255,0.9))")}>
               {editingId ? "Update Trade" : "Save Trade"}
             </button>
