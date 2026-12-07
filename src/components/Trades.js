@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { storage } from "../firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
@@ -9,6 +9,169 @@ const defaultChecklist = {
   risk: false,
 };
 
+const assetOptions = ["NQ", "MNQ", "ES", "MES"];
+const setupOptions = ["Absorption", "Momentum", "IFVG"];
+
+const dropdownStyle = {
+  appearance: "none",
+  colorScheme: "dark",
+  paddingRight: 36,
+  cursor: "pointer",
+  backgroundImage: "linear-gradient(45deg, transparent 50%, #b7a5fa 50%), linear-gradient(135deg, #b7a5fa 50%, transparent 50%)",
+  backgroundPosition: "right 19px center, right 14px center",
+  backgroundSize: "5px 5px",
+  backgroundRepeat: "no-repeat",
+};
+
+const monthFormat = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" });
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
+const weekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const calendarButton = {
+  background: "transparent",
+  color: "#e9edfc",
+  border: "1px solid transparent",
+  borderRadius: 8,
+  minHeight: 36,
+  minWidth: 0,
+  cursor: "pointer",
+  font: "inherit",
+};
+
+function dateKey(date) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0"))
+    .join("-");
+}
+
+function TradeDatePicker({ value, onChange, style }) {
+  const [month, setMonth] = useState(null);
+  const container = useRef(null);
+  const trigger = useRef(null);
+  const today = new Date();
+  const todayKey = dateKey(today);
+  const parsed = new Date(value + "T12:00:00");
+  const selected = Number.isNaN(parsed.getTime()) ? null : parsed;
+  const year = month?.getFullYear();
+  const monthIndex = month?.getMonth();
+
+  useEffect(() => {
+    if (!month) return;
+    function closeOutside(event) {
+      if (!container.current?.contains(event.target)) setMonth(null);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [month]);
+
+  function close() {
+    setMonth(null);
+    trigger.current?.focus();
+  }
+
+  function pick(key) {
+    onChange(key);
+    close();
+  }
+
+  return (
+    <div ref={container} style={{ position: "relative" }} onKeyDown={(event) => {
+      if (month && event.key === "Escape") close();
+    }}>
+      <button
+        id="trade-date"
+        ref={trigger}
+        type="button"
+        aria-expanded={Boolean(month)}
+        aria-controls={month ? "trade-date-calendar" : undefined}
+        onClick={() => setMonth(month ? null : selected || today)}
+        style={{ ...style, textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}
+      >
+        <span style={{ color: selected ? "#edf0ff" : "#acbad2" }}>{selected ? dateFormat.format(selected) : "Choose date"}</span>
+        <span aria-hidden="true" style={{ width: 14, height: 13, flexShrink: 0, border: "1px solid #b7a5fa", borderTopWidth: 4, borderRadius: 3, boxSizing: "border-box" }} />
+      </button>
+      {month && (
+        <section id="trade-date-calendar" aria-label="Trade date calendar" style={{
+          position: "absolute", left: 0, top: "calc(100% + 8px)", zIndex: 20,
+          width: 282, maxWidth: "min(calc(100vw - 56px), max(100%, 220px))",
+          padding: 12, boxSizing: "border-box", background: "#101b30",
+          border: "1px solid #3a4668", borderRadius: 14, color: "#edf0ff",
+          boxShadow: "0 16px 40px rgba(0,0,0,.48)",
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <button type="button" aria-label="Previous month" style={{ ...calendarButton, width: 34 }} onClick={() => setMonth(new Date(year, monthIndex - 1, 1))}>‹</button>
+            <strong aria-live="polite">{monthFormat.format(month)}</strong>
+            <button type="button" aria-label="Next month" style={{ ...calendarButton, width: 34 }} onClick={() => setMonth(new Date(year, monthIndex + 1, 1))}>›</button>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 2, textAlign: "center" }}>
+            {weekdays.map((day) => <span key={day} style={{ color: "#acbad2", fontSize: 11, paddingBottom: 4 }}>{day}</span>)}
+            {Array.from({ length: new Date(year, monthIndex + 1, 0).getDate() }, (_, index) => {
+              const day = new Date(year, monthIndex, index + 1);
+              const key = dateKey(day);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={dateFormat.format(day)}
+                  aria-pressed={key === value}
+                  aria-current={key === todayKey ? "date" : undefined}
+                  onClick={() => pick(key)}
+                  style={{
+                    ...calendarButton,
+                    gridColumnStart: index === 0 ? day.getDay() + 1 : undefined,
+                    background: key === value ? "#6748bb" : "transparent",
+                    borderColor: key === todayKey ? "#b7a5fa" : "transparent",
+                  }}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 7, paddingTop: 5, borderTop: "1px solid #2e3a58" }}>
+            <button type="button" style={calendarButton} onClick={() => pick("")}>Clear</button>
+            <button type="button" style={{ ...calendarButton, color: "#cfbfff" }} onClick={() => pick(todayKey)}>Today</button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function TradeFieldSelect({ id, value, options, onChange, style }) {
+  const [custom, setCustom] = useState(false);
+  const isCustom = custom || (value !== "" && !options.includes(value));
+  const customOption = "__custom__";
+
+  return (
+    <>
+      <select
+        id={id}
+        style={{ ...style, ...dropdownStyle, color: value || isCustom ? "#edf0ff" : "#acbad2" }}
+        value={isCustom ? customOption : value}
+        onChange={(event) => {
+          const selected = event.target.value;
+          setCustom(selected === customOption);
+          onChange(selected === customOption ? "" : selected);
+        }}
+      >
+        <option value="">Select…</option>
+        {options.map((option) => (
+          <option key={option} value={option}>{option}</option>
+        ))}
+        <option value={customOption}>Custom…</option>
+      </select>
+      {isCustom && (
+        <input
+          aria-label={id === "trade-asset" ? "Custom asset" : "Custom setup"}
+          style={{ ...style, marginTop: 6 }}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+    </>
+  );
+}
+
 function Trades({
   trades,
   setTrades,
@@ -16,6 +179,7 @@ function Trades({
   analyticsMode = false,
   activeJournal = "main",
 }) {
+  const [formVersion, setFormVersion] = useState(0);
   const [asset, setAsset] = useState("");
   const [entryPrice, setEntryPrice] = useState("");
   const [exitPrice, setExitPrice] = useState("");
@@ -29,6 +193,7 @@ function Trades({
   const [positionSize, setPositionSize] = useState("");
   const [setupTag, setSetupTag] = useState("");
   const [imageData, setImageData] = useState([]);
+  const [saveError, setSaveError] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [expandedTradeId, setExpandedTradeId] = useState(null);
   const [filter, setFilter] = useState("ALL");
@@ -157,6 +322,8 @@ const uploadImage = async () => {
   };
 
   const resetForm = () => {
+    setFormVersion((version) => version + 1);
+    setSaveError("");
     setAsset("");
     setEntryPrice("");
     setExitPrice("");
@@ -447,6 +614,7 @@ const handlePaste = (e) => {
 };
 
   const handleSave = async () => {
+    setSaveError("");
     // optional warning only (no blocking)
 if (!Object.values(checklist).every(Boolean)) {
   console.warn("Checklist not fully completed");
@@ -490,7 +658,18 @@ if (!Object.values(checklist).every(Boolean)) {
       ? trades.find((t) => t.id === editingId)?.aiInsights || []
       : [];
 
-const imageUrls = await uploadImage();
+    let imageUrls;
+    try {
+      imageUrls = await uploadImage();
+    } catch (error) {
+      console.error("Trade image upload failed", error);
+      setSaveError(
+        error?.code === "storage/unauthorized"
+          ? "Your account does not have permission to upload this screenshot. The trade was not saved."
+          : "The screenshot upload failed. The trade was not saved. Please try again."
+      );
+      return;
+    }
     const tradeData = {
       id: editingId || Date.now(),
       journalId: activeJournal,
@@ -548,6 +727,7 @@ if (editingId) {
   };
 
   const editTrade = (trade) => {
+    setFormVersion((version) => version + 1);
     setAsset(trade.asset || "");
     setEntryPrice(String(trade.entryPrice ?? ""));
     setExitPrice(String(trade.exitPrice ?? ""));
@@ -695,13 +875,20 @@ setCommission(String(trade.commission ?? ""));
             }}
           >
             <div>
-              <div style={labelStyle}>Asset</div>
-              <input style={inputStyle} value={asset} onChange={(e) => setAsset(e.target.value)} placeholder="MNQ / NQ / MES / ES" />
+              <label htmlFor="trade-asset" style={{ ...labelStyle, display: "block" }}>Asset</label>
+              <TradeFieldSelect
+                key={`trade-asset-${formVersion}`}
+                id="trade-asset"
+                style={inputStyle}
+                value={asset}
+                onChange={setAsset}
+                options={assetOptions}
+              />
             </div>
 
             <div>
               <div style={labelStyle}>Direction</div>
-              <select style={inputStyle} value={direction} onChange={(e) => setDirection(e.target.value)}>
+              <select style={{ ...inputStyle, ...dropdownStyle }} value={direction} onChange={(e) => setDirection(e.target.value)}>
                 <option value="Long">Long</option>
                 <option value="Short">Short</option>
                 <option value="BE">BE</option>
@@ -709,8 +896,15 @@ setCommission(String(trade.commission ?? ""));
             </div>
 
             <div>
-              <div style={labelStyle}>Setup / Strategy Tag</div>
-              <input style={inputStyle} value={setupTag} onChange={(e) => setSetupTag(e.target.value)} placeholder="5M IFVG / Sweep / Reclaim" />
+              <label htmlFor="trade-setup" style={{ ...labelStyle, display: "block" }}>Setup / Strategy Tag</label>
+              <TradeFieldSelect
+                key={`trade-setup-${formVersion}`}
+                id="trade-setup"
+                style={inputStyle}
+                value={setupTag}
+                onChange={setSetupTag}
+                options={setupOptions}
+              />
             </div>
 
             <div>
@@ -729,8 +923,8 @@ setCommission(String(trade.commission ?? ""));
             </div>
 
             <div>
-              <div style={labelStyle}>Date</div>
-              <input type="date" style={inputStyle} value={tradeDate} onChange={(e) => setTradeDate(e.target.value)} />
+              <label htmlFor="trade-date" style={{ ...labelStyle, display: "block" }}>Date</label>
+              <TradeDatePicker key={formVersion} value={tradeDate} onChange={setTradeDate} style={inputStyle} />
             </div>
 
             <div>
@@ -914,6 +1108,7 @@ setCommission(String(trade.commission ?? ""));
 )}
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            {saveError && <div role="alert" style={{ color: "#fca5a5" }}>{saveError}</div>}
             <button onClick={handleSave} style={TinyButton("linear-gradient(135deg, rgba(139,92,246,0.95), rgba(78,161,255,0.9))")}>
               {editingId ? "Update Trade" : "Save Trade"}
             </button>
