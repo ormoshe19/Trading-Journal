@@ -23,7 +23,7 @@ const dropdownStyle = {
   backgroundRepeat: "no-repeat",
 };
 
-const monthFormat = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" });
+const monthFormat = new Intl.DateTimeFormat("en", { month: "long" });
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 const weekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const calendarButton = {
@@ -53,6 +53,8 @@ function TradeDatePicker({ value, onChange, style }) {
   const selected = Number.isNaN(parsed.getTime()) ? null : parsed;
   const year = month?.getFullYear();
   const monthIndex = month?.getMonth();
+  const firstYear = Math.min(today.getFullYear() - 50, year ?? today.getFullYear());
+  const lastYear = Math.max(today.getFullYear() + 10, year ?? today.getFullYear());
 
   useEffect(() => {
     if (!month) return;
@@ -99,7 +101,23 @@ function TradeDatePicker({ value, onChange, style }) {
         }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
             <button type="button" aria-label="Previous month" style={{ ...calendarButton, width: 34 }} onClick={() => setMonth(new Date(year, monthIndex - 1, 1))}>‹</button>
-            <strong aria-live="polite">{monthFormat.format(month)}</strong>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <strong aria-live="polite" style={{ fontSize: 13 }}>{monthFormat.format(month)}</strong>
+              <select
+                aria-label="Calendar year"
+                value={year}
+                onChange={(event) => setMonth(new Date(Number(event.target.value), monthIndex, 1))}
+                style={{
+                  ...calendarButton, colorScheme: "dark", background: "#192542",
+                  borderColor: "#3a4668", fontSize: 13, fontWeight: 700, padding: "0 4px",
+                }}
+              >
+                {Array.from({ length: lastYear - firstYear + 1 }, (_, index) => {
+                  const option = lastYear - index;
+                  return <option key={option} value={option}>{option}</option>;
+                })}
+              </select>
+            </div>
             <button type="button" aria-label="Next month" style={{ ...calendarButton, width: 34 }} onClick={() => setMonth(new Date(year, monthIndex + 1, 1))}>›</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 2, textAlign: "center" }}>
