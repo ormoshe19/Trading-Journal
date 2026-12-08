@@ -155,6 +155,118 @@ function TradeDatePicker({ value, onChange, style }) {
   );
 }
 
+function tradeWeek(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
+  const monday = new Date(date + "T12:00:00");
+  if (Number.isNaN(monday.getTime())) return "";
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  return dateKey(monday);
+}
+
+function summarizeReviewTrades(trades) {
+  const values = trades
+    .filter(({ rMultiple, riskAmount }) => rMultiple != null && rMultiple !== "" && (riskAmount == null || Number(riskAmount) > 0))
+    .map(({ rMultiple }) => Number(rMultiple))
+    .filter(Number.isFinite);
+  if (!values.length) return `${trades.length} trades · No R data`;
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const coverage = values.length < trades.length ? ` (${values.length} with R)` : "";
+  return `${trades.length} trades${coverage} · ${total.toFixed(2)}R total · ${(total / values.length).toFixed(2)}R avg`;
+}
+
+function WeeklyMistakeReview({ trades, card, softCard, inputStyle, onOpenTrade }) {
+  const [week, setWeek] = useState("");
+  const [selectedGroup, setSelectedGroup] = useState("");
+  const currentWeek = tradeWeek(dateKey(new Date()));
+  const weeks = useMemo(() => {
+    const grouped = new Map();
+    for (const trade of trades) {
+      const key = tradeWeek(trade.tradeDate);
+      if (!key) continue;
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(trade);
+    }
+    return grouped;
+  }, [trades]);
+  const activeWeek = weeks.has(week) ? week : currentWeek;
+  const weeklyTrades = weeks.get(activeWeek) || [];
+  const weekOptions = [...new Set([currentWeek, ...weeks.keys()])].sort().reverse();
+  const groups = new Map();
+  for (const trade of weeklyTrades) {
+    const setup = String(trade.setupTag || "").trim();
+    const tags = Array.isArray(trade.mistakes) ? new Set(trade.mistakes.filter(Boolean)) : [];
+    for (const mistake of tags) {
+      const key = JSON.stringify([mistake, setup.toLowerCase()]);
+      if (!groups.has(key)) groups.set(key, { mistake, setup, tagged: [] });
+      groups.get(key).tagged.push(trade);
+    }
+  }
+  const sortedGroups = [...groups].sort(([, a], [, b]) => b.tagged.length - a.tagged.length);
+  const controlStyle = { ...calendarButton, padding: "4px 10px", color: "#cfbfff", textAlign: "left" };
+
+  return (
+    <section aria-labelledby="weekly-mistakes-heading" style={{ ...card, marginBottom: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
+        <h2 id="weekly-mistakes-heading" style={{ margin: 0, fontSize: 22 }}>Weekly Mistake Review</h2>
+        <select
+          aria-label="Review week"
+          value={activeWeek}
+          style={{ ...inputStyle, ...dropdownStyle, width: "auto", maxWidth: "100%" }}
+          onChange={(event) => {
+            setWeek(event.target.value);
+            setSelectedGroup("");
+          }}
+        >
+          {weekOptions.map((key) => (
+            <option key={key} value={key}>Week of {dateFormat.format(new Date(key + "T12:00:00"))}</option>
+          ))}
+        </select>
+      </div>
+      {sortedGroups.length === 0 && (
+        <p style={{ color: "#aebbd4", margin: 0 }}>
+          {weeklyTrades.length ? "No mistakes tagged this week." : "No dated trades this week."}
+        </p>
+      )}
+      <div style={{ display: "grid", gap: 8 }}>
+        {sortedGroups.map(([key, { mistake, setup, tagged }]) => {
+          const expanded = selectedGroup === key;
+          const untagged = setup ? weeklyTrades.filter((trade) =>
+            String(trade.setupTag || "").trim().toLowerCase() === setup.toLowerCase() &&
+            Array.isArray(trade.mistakes) && !trade.mistakes.includes(mistake)
+          ) : [];
+          return (
+            <div key={key} style={softCard}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                style={{ ...controlStyle, width: "100%" }}
+                onClick={() => setSelectedGroup(expanded ? "" : key)}
+              >
+                <strong>{mistake}{setup && ` · ${setup}`}</strong>
+                <div style={{ color: "#aebbd4", fontSize: 13, marginTop: 4 }}>{summarizeReviewTrades(tagged)}</div>
+              </button>
+              {expanded && (
+                <div style={{ padding: "8px 10px 0" }}>
+                  {setup && <p style={{ color: "#aebbd4", fontSize: 13, margin: "0 0 8px" }}>
+                    Same setup, tag absent · {summarizeReviewTrades(untagged)}
+                  </p>}
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {tagged.map((trade) => (
+                      <button key={trade.id} type="button" style={{ ...controlStyle, background: "#192542" }} onClick={() => onOpenTrade(trade.id)}>
+                        {trade.tradeDate} · {trade.asset} · {trade.direction}{trade.entryTime && ` · ${trade.entryTime}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function TradeFieldSelect({ id, value, options, onChange, style }) {
   const [custom, setCustom] = useState(false);
   const isCustom = custom || (value !== "" && !options.includes(value));
@@ -198,6 +310,7 @@ function Trades({
   activeJournal = "main",
 }) {
   const [formVersion, setFormVersion] = useState(0);
+  const [quickLogging, setQuickLogging] = useState(false);
   const [asset, setAsset] = useState("");
   const [entryPrice, setEntryPrice] = useState("");
   const [exitPrice, setExitPrice] = useState("");
@@ -339,25 +452,39 @@ const uploadImage = async () => {
     return 1;
   };
 
-  const resetForm = () => {
+  const resetForm = (defaults = {}) => {
     setFormVersion((version) => version + 1);
     setSaveError("");
-    setAsset("");
+    setAsset(defaults.asset || "");
     setEntryPrice("");
     setExitPrice("");
     setStopPrice("");
     setDirection("Long");
-    setTradeDate("");
+    setTradeDate(defaults.tradeDate || "");
     setEntryTime("");
     setExitTime("");
     setNotes("");
     setCommission("");
-    setPositionSize("");
-    setSetupTag("");
+    setPositionSize(String(defaults.positionSize ?? ""));
+    setSetupTag(defaults.setupTag || "");
     setImageData([]);
     setMistakes([]);
     setChecklist(defaultChecklist);
     setEditingId(null);
+  };
+
+  const toggleQuickLogging = (enabled) => {
+    setQuickLogging(enabled);
+    if (!enabled || editingId) return;
+    const today = dateKey(new Date());
+    const latest = trades.filter((trade) => trade.tradeDate === today).reduce(
+      (newest, trade) => !newest || Number(trade.id) > Number(newest.id) ? trade : newest,
+      null
+    );
+    setTradeDate((current) => current || today);
+    setAsset((current) => current || latest?.asset || "");
+    setPositionSize((current) => current || String(latest?.positionSize ?? ""));
+    setSetupTag((current) => current || latest?.setupTag || "");
   };
 
   const toggleMistake = (m) => {
@@ -741,7 +868,8 @@ if (editingId) {
   });
 }
 
-    resetForm();
+    const today = dateKey(new Date());
+    resetForm(quickLogging ? (tradeDate === today ? { ...tradeData, tradeDate: today } : { tradeDate: today }) : {});
   };
 
   const editTrade = (trade) => {
@@ -884,6 +1012,11 @@ setCommission(String(trade.commission ?? ""));
 
       {!analyticsMode && (
         <div style={{ ...card, marginBottom: "16px" }}>
+          <label style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 14, color: "#edf0ff" }}>
+            <input type="checkbox" checked={quickLogging} onChange={(event) => toggleQuickLogging(event.target.checked)} style={{ accentColor: "#9d7cf7" }} />
+            <strong>Quick log</strong>
+            <span style={{ color: "#aebbd4", fontSize: 13 }}>Reuse today’s asset, size and setup.</span>
+          </label>
           <div
             style={{
               display: "grid",
@@ -1138,6 +1271,22 @@ setCommission(String(trade.commission ?? ""));
         </div>
       )}
 
+      <WeeklyMistakeReview
+        key={activeJournal}
+        trades={trades}
+        card={card}
+        softCard={softCard}
+        inputStyle={inputStyle}
+        onOpenTrade={(id) => {
+          setFilter("ALL");
+          setExpandedTradeId(id);
+          requestAnimationFrame(() => {
+            document.getElementById(`journal-trade-${id}`)
+              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }}
+      />
+
       <div
         style={{
           ...card,
@@ -1237,7 +1386,7 @@ setCommission(String(trade.commission ?? ""));
               : "#64b5ff";
 
           return (
-            <div key={trade.id} style={{ ...card, borderLeft: `4px solid ${profitColor}` }}>
+            <div key={trade.id} id={`journal-trade-${trade.id}`} style={{ ...card, borderLeft: `4px solid ${profitColor}` }}>
               <div
                 style={{
                   display: "grid",
