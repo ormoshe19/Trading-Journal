@@ -199,135 +199,6 @@ const handleLogout = async () => {
   }
 };
 
-  const shellStyle = {
-    minHeight: "100vh",
-    display: "flex",
-    background:
-      "radial-gradient(circle at top left, #13254d 0%, #091323 28%, #060b16 60%, #04070f 100%)",
-    color: "white",
-    fontFamily: "Inter, Arial, sans-serif",
-    overflowX: "hidden",
-  };
-
-  
-const sidebarStyle = {
-  width: "280px",
-  height: "100vh",
-  position: "sticky",
-  top: 0,
-  padding: "18px",
-  display: "flex",
-  flexDirection: "column",
-  overflowY: "auto",
-  background: "rgba(2,6,23,0.6)",
-  borderRight: "1px solid rgba(148,163,184,0.12)",
-  backdropFilter: "blur(20px)",
-  scrollbarWidth: "thin",
-};
-
-const logoWrap = {
-  display: "flex",
-  alignItems: "center",
-  gap: "10px",
-  padding: "10px",
-  borderRadius: "16px",
-  background:
-    "linear-gradient(135deg, rgba(124,92,255,0.18), rgba(78,161,255,0.12))",
-  border: "1px solid rgba(148,163,184,0.14)",
-  marginBottom: "6px",
-  flexShrink: 0,
-};
-
-  const logoMark = {
-    width: "44px",
-    height: "44px",
-    borderRadius: "14px",
-    background: "linear-gradient(135deg, #7c5cff, #4ea1ff)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontWeight: "950",
-    fontSize: "18px",
-    letterSpacing: "-0.04em",
-    boxShadow: "0 12px 28px rgba(109,75,255,0.24)",
-    flexShrink: 0,
-  };
-
-const sideItem = {
-  width: "100%",
-  height: "42px",
-  textAlign: "left",
-  padding: "0 14px",
-  borderRadius: "14px",
-  border: "1px solid rgba(148,163,184,0.10)",
-  background: "rgba(255,255,255,0.02)",
-  color: "#d8e3f7",
-  cursor: "pointer",
-  fontSize: "14px",
-  fontWeight: "700",
-  boxSizing: "border-box",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  display: "flex",
-  alignItems: "center",
-};
-
-  const sideItemActive = {
-    ...sideItem,
-    background:
-      "linear-gradient(135deg, rgba(139,92,246,0.26), rgba(78,161,255,0.18))",
-    border: "1px solid rgba(109,75,255,0.34)",
-    color: "white",
-    boxShadow: "0 10px 26px rgba(109,75,255,0.18)",
-  };
-
-const smallButton = {
-  width: "32px",
-  minWidth: "32px",
-  height: "32px",
-  border: "1px solid rgba(148,163,184,0.12)",
-  background: "rgba(255,255,255,0.03)",
-  color: "#d8e3f7",
-  borderRadius: "10px",
-  padding: 0,
-  cursor: "pointer",
-  fontWeight: "900",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-};
-
-  const mainStyle = {
-    flex: 1,
-    padding: "24px",
-    boxSizing: "border-box",
-    minWidth: 0,
-    overflowX: "hidden",
-  };
-
-  const activeJournalBadgeStyle = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "8px",
-    padding: "8px 12px",
-    borderRadius: "999px",
-    background: "rgba(139,92,246,0.16)",
-    border: "1px solid rgba(139,92,246,0.24)",
-    color: "#e9ddff",
-    fontSize: "13px",
-    fontWeight: "800",
-    marginBottom: "18px",
-  };
-
-  const sectionTitle = {
-    fontSize: "11px",
-    color: "#8ea0c4",
-    marginBottom: "10px",
-    fontWeight: "900",
-    letterSpacing: "0.08em",
-  };
-
   const handleExportBackup = () => {
     const backupData = {
       version: 1,
@@ -683,393 +554,63 @@ if (!user) {
 }
 
   return (
-<div style={shellStyle}>
-
-<style>{`
-  /* Chrome / Edge */
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: rgba(99,102,241,0.4);
-    border-radius: 10px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(99,102,241,0.7);
-  }
-
-  /* Firefox */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(99,102,241,0.5) transparent;
-  }
-`}</style>
-
-<aside
-  style={{
-    ...sidebarStyle,
-  }}
->
-  <style>
-    {`
-      .sidebar-scroll::-webkit-scrollbar {
-        width: 0px;
-        height: 0px;
-      }
-    `}
-  </style>
-
- <div
-  style={{
-    minHeight: "100vh",
-    height: "auto",
-    display: "flex",
-    flexDirection: "column",
-    gap: "16px",
-  }}
->
-    <div
-      style={{
-        padding: "16px",
-        borderRadius: "22px",
-        background:
-          "linear-gradient(180deg, rgba(15,23,42,0.92), rgba(15,23,42,0.58))",
-        border: "1px solid rgba(148,163,184,0.14)",
-        boxShadow: "0 20px 60px rgba(0,0,0,0.22)",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "13px" }}>
-        <div
-          style={{
-            width: "46px",
-            height: "46px",
-            borderRadius: "17px",
-            background:
-              "linear-gradient(135deg, rgba(34,197,94,0.3), rgba(16,185,129,0.08))",
-            border: "1px solid rgba(34,197,94,0.34)",
-            display: "grid",
-            placeItems: "center",
-            boxShadow: "0 18px 45px rgba(34,197,94,0.2)",
-          }}
-        >
-          <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
-            <path
-              d="M8 27L16.5 18.5L22.5 23L32 11"
-              stroke="#86efac"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M25 11H32V18"
-              stroke="#22c55e"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-
-        <div style={{ minWidth: 0 }}>
-          <div
-            style={{
-              fontWeight: 950,
-              fontSize: "20px",
-              letterSpacing: "-0.04em",
-              whiteSpace: "nowrap",
-              background: "linear-gradient(90deg, #ffffff, #a7f3d0)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              textShadow: "0 0 10px rgba(34,197,94,0.35)",
-            }}
-          >
-            EdgeJournal
-          </div>
-
-          <div
-            style={{
-              color: "#8ea0c4",
-              fontSize: "11px",
-              fontWeight: 800,
-              marginTop: "4px",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Performance Lab
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div style={{ display: "grid", gap: "7px" }}>
-      {[
-        ["dashboard", "Dashboard", "⌁"],
-        ["trades", "Trades", "↗"],
-        ["analytics", "Analytics", "◈"],
-        ["calendar", "Calendar", "◷"],
-        ["ai", "AI Analytics", "✦"],
-      ].map(([tab, label, icon]) => (
-        <button
-          key={tab}
-          onClick={() => setActiveTab(tab)}
-          style={{
-            ...(activeTab === tab ? sideItemActive : sideItem),
-            height: "42px",
-            display: "flex",
-            alignItems: "center",
-            gap: "11px",
-            padding: "0 14px",
-            fontSize: "13px",
-            fontWeight: 900,
-            textAlign: "left",
-          }}
-        >
-          <span style={{ width: "18px", opacity: 0.9 }}>{icon}</span>
-          <span>{label}</span>
-        </button>
-      ))}
-    </div>
-
-   <div
-  style={{
-    paddingTop: "14px",
-    borderTop: "1px solid rgba(148,163,184,0.08)",
-  }}
->
-  <div
-    style={{
-      ...sectionTitle,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: "10px",
-    }}
-  >
-    <span>JOURNALS</span>
-    <span style={{ color: "#64748b", fontSize: "11px" }}>
-      {journals.length}
-    </span>
-  </div>
-
-  <div style={{ display: "grid", gap: "8px" }}>
-    {journals.map((journal) => (
-      <div
-        key={journal.id}
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1fr) 31px 31px 31px",
-          gap: "6px",
-          alignItems: "center",
-          width: "100%",
-        }}
-      >
-        <button
-          onClick={() => setActiveJournal(journal.id)}
-          title={journal.name}
-          style={{
-            ...(activeJournal === journal.id ? sideItemActive : sideItem),
-            height: "39px",
-            padding: "0 12px",
-            fontSize: "13px",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            overflow: "hidden",
-          }}
-        >
-          <span style={{ color: "#a7f3d0", opacity: 0.85 }}>•</span>
-          <span
-            style={{
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {journal.name}
-          </span>
-        </button>
-
-        <button
-          onClick={() => handleRenameJournal(journal.id)}
-          style={smallButton}
-          title="Rename journal"
-        >
-          ✎
-        </button>
-
-        <button
-          onClick={() => handleDuplicateJournal(journal.id)}
-          style={smallButton}
-          title="Duplicate journal"
-        >
-          ⧉
-        </button>
-
-        <button
-          onClick={() => handleDeleteJournal(journal.id)}
-          style={{
-            ...smallButton,
-            color: journal.id === "main" ? "#64748b" : "#fca5a5",
-            cursor: journal.id === "main" ? "not-allowed" : "pointer",
-          }}
-          title="Delete journal"
-          disabled={journal.id === "main"}
-        >
-          ×
-        </button>
-      </div>
-    ))}
-  </div>
-
-  <button
-    onClick={() => {
-      const name = prompt("Journal name?");
-      if (!name || !name.trim()) return;
-
-      const newJournal = {
-        id: Date.now().toString(),
-        name: name.trim(),
-      };
-
-      setJournals((prev) => [...prev, newJournal]);
-      setActiveJournal(newJournal.id);
-    }}
-    style={{
-      ...sideItem,
-      marginTop: "6px",
-      height: "34px",
-      textAlign: "center",
-      fontWeight: 950,
-      border: "1px solid rgba(148,163,184,0.1)",
-    }}
-  >
-    + Add Journal
-  </button>
-
-  <div
-    style={{
-      marginTop: "8px",
-      display: "grid",
-      gap: "6px",
-    }}
-  >
-    <button
-      onClick={handleExportBackup}
-      style={{
-        height: "39px",
-        textAlign: "left",
-        fontWeight: 900,
-        border: "none",
-        outline: "none",
-        borderRadius: "14px",
-        background: "rgba(15,23,42,0.55)",
-        color: "#e5e7eb",
-        padding: "0 16px",
-        cursor: "pointer",
-      }}
-    >
-      Export Backup
-    </button>
-
-    <label
-      style={{
-        height: "34px",
-        textAlign: "left",
-        fontWeight: 900,
-fontSize: "14px",
-        border: "none",
-        outline: "none",
-        borderRadius: "14px",
-        background: "rgba(15,23,42,0.55)",
-        color: "#e5e7eb",
-        padding: "0 16px",
-        display: "flex",
-        alignItems: "center",
-        cursor: "pointer",
-      }}
-    >
-      Import Backup
-      <input
-        type="file"
-        accept="application/json"
-        onChange={handleImportBackup}
-        style={{ display: "none" }}
-      />
-    </label>
-  </div>
-</div>
-</div>
-</aside>
-      <main style={mainStyle}>
-
-<div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "20px",
-    padding: "12px 18px",
-    borderRadius: "14px",
-    background: "rgba(15,23,42,0.6)",
-    border: "1px solid rgba(148,163,184,0.15)",
-  }}
->
-  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-    <div
-      style={{
-        width: "34px",
-        height: "34px",
-        borderRadius: "50%",
-        background: "#6366f1",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontWeight: "bold",
-      }}
-    >
-      {user?.email?.[0]?.toUpperCase()}
-    </div>
-
-    <span style={{ fontSize: "14px", color: "#cbd5f5" }}>
-      {user?.email}
-    </span>
-  </div>
-
-  <button
-    onClick={handleLogout}
-    style={{
-      padding: "6px 14px",
-      borderRadius: "10px",
-      background: "rgba(239,68,68,0.15)",
-      color: "#f87171",
-      border: "1px solid rgba(239,68,68,0.3)",
-      cursor: "pointer",
-      fontWeight: 600,
-      fontSize: "13px",
-    }}
-  >
-      Logout
-  </button>
-</div>
-
-  <div style={activeJournalBadgeStyle}>
-    <span>📁</span>
-    <span>{activeJournalName}</span>
-  </div>
+<div className="ej-shell">
+      <aside className="ej-sidebar">
+        <div className="ej-brand"><span aria-hidden="true">↗</span>EdgeJournal</div>
+        <nav aria-label="Main navigation" className="ej-nav">
+          {[
+            ["dashboard", "Dashboard", "⌁"],
+            ["trades", "Trades", "↗"],
+            ["analytics", "Analytics", "◈"],
+            ["calendar", "Calendar", "◷"],
+            ["ai", "AI Analytics", "✦"],
+          ].map(([tab, label, icon]) => (
+            <button key={tab} type="button" aria-current={activeTab === tab ? "page" : undefined} onClick={() => setActiveTab(tab)}>
+              <span aria-hidden="true">{icon}</span>{label}
+            </button>
+          ))}
+        </nav>
+        <section className="ej-journals" aria-label="Journals">
+          <h2>Journals</h2>
+          {journals.map((journal) => (
+            <div className="ej-journal-row" key={journal.id}>
+              <button type="button" className="ej-journal-name" onClick={() => setActiveJournal(journal.id)} title={journal.name}
+                aria-pressed={journal.id === activeJournal}>{journal.name}</button>
+              <button type="button" onClick={() => handleRenameJournal(journal.id)} aria-label="Rename journal" title="Rename journal">✎</button>
+              <button type="button" onClick={() => handleDuplicateJournal(journal.id)} aria-label="Duplicate journal" title="Duplicate journal">⧉</button>
+              <button type="button" onClick={() => handleDeleteJournal(journal.id)} disabled={journal.id === "main"} aria-label="Delete journal" title="Delete journal">×</button>
+            </div>
+          ))}
+          <button type="button" className="ej-add-journal" onClick={() => {
+            const name = prompt("Journal name?");
+            if (!name?.trim()) return;
+            const journal = { id: Date.now().toString(), name: name.trim() };
+            setJournals((previous) => [...previous, journal]);
+            setActiveJournal(journal.id);
+          }}>+ Add journal</button>
+        </section>
+        <details className="ej-backups">
+          <summary>Backup</summary>
+          <button type="button" onClick={handleExportBackup}>Export backup</button>
+          <label>Import backup <input type="file" accept="application/json" onChange={handleImportBackup} /></label>
+        </details>
+      </aside>
+      <main className="ej-main">
+        <header className="ej-account-bar">
+          <span className="ej-current-journal" title={activeJournalName}>{activeJournalName}</span>
+          <div><span className="ej-account-email" title={user?.email}>{user?.email}</span>
+            <button type="button" onClick={handleLogout}>Logout</button></div>
+        </header>
 
         {activeTab === "dashboard" && (
           <>
             <Dashboard
+  key={activeJournal}
   trades={filteredTrades}
   startingBalance={startingBalance}
   setJournals={setJournals}
   activeJournal={activeJournal}
+  onLogTrade={() => setActiveTab("trades")}
 />
             <div style={{ marginTop: "24px" }}>
               <AIDashboard trades={filteredTrades} />
@@ -1087,7 +628,7 @@ fontSize: "14px",
         )}
 
         {activeTab === "analytics" && (
-  <Analytics trades={filteredTrades} />
+  <Analytics key={activeJournal} trades={filteredTrades} startingBalance={startingBalance} />
 )}
 
         {activeTab === "calendar" && <Calendar trades={filteredTrades} />}
