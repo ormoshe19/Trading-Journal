@@ -214,23 +214,23 @@ function Calendar({ trades }) {
 
   const getHeatBackground = (pnl) => {
     const intensity = Math.min(Math.abs(pnl) / maxAbsPnL, 1);
-    const alpha = 0.18 + intensity * 0.46;
+    const alpha = 0.10 + intensity * 0.18;
 
     if (pnl > 0) {
-      return `linear-gradient(180deg, rgba(34,197,94,${alpha}), rgba(9,26,20,0.98))`;
+      return `linear-gradient(180deg, rgba(121,203,176,${alpha}), #203438)`;
     }
 
     if (pnl < 0) {
-      return `linear-gradient(180deg, rgba(239,68,68,${alpha}), rgba(32,12,15,0.98))`;
+      return `linear-gradient(180deg, rgba(237,150,159,${alpha}), #382a3b)`;
     }
 
-    return "linear-gradient(180deg, rgba(59,130,246,0.18), rgba(10,22,40,0.98))";
+    return "linear-gradient(180deg, #2c3650, #232b3e)";
   };
 
   const shellCard = {
     background:
-      "radial-gradient(circle at top right, rgba(139,92,246,0.10), transparent 32%), linear-gradient(180deg, rgba(10,22,40,0.96), rgba(8,18,34,0.99))",
-    border: "1px solid rgba(107,123,160,0.16)",
+      "radial-gradient(ellipse at top right, #302d46, transparent 53%), linear-gradient(155deg, #232c40, #1d2534 80%)",
+    border: "1px solid #364258",
     borderRadius: "24px",
     padding: "18px",
     boxShadow: "0 16px 38px rgba(0,0,0,0.26)",
@@ -252,7 +252,7 @@ function Calendar({ trades }) {
     height: "38px",
     borderRadius: "12px",
     border: "1px solid rgba(255,255,255,0.08)",
-    background: "rgba(255,255,255,0.04)",
+    background: "#29334a",
     color: "white",
     cursor: "pointer",
     fontWeight: "850",
@@ -262,7 +262,7 @@ function Calendar({ trades }) {
   const selectStyle = {
     padding: "9px 11px",
     borderRadius: "12px",
-    background: "rgba(255,255,255,0.05)",
+    background: "#29334a",
     color: "white",
     border: "1px solid rgba(255,255,255,0.08)",
     fontWeight: "750",
@@ -271,7 +271,7 @@ function Calendar({ trades }) {
 
   const weekdayCell = {
     borderRadius: "14px",
-    background: "rgba(255,255,255,0.035)",
+    background: "#252e41",
     border: "1px solid rgba(255,255,255,0.06)",
     padding: "10px",
     textAlign: "center",
@@ -281,7 +281,7 @@ function Calendar({ trades }) {
   };
 
   const miniStatCard = {
-    background: "rgba(255,255,255,0.035)",
+    background: "#252e41",
     border: "1px solid rgba(255,255,255,0.07)",
     borderRadius: "16px",
     padding: "12px",
@@ -293,7 +293,7 @@ function Calendar({ trades }) {
       borderRadius: "16px",
       padding: "10px",
       border: "1px solid rgba(255,255,255,0.08)",
-      background: "rgba(9,18,35,0.78)",
+      background: "#171e2c",
       boxSizing: "border-box",
       display: "flex",
       flexDirection: "column",
@@ -307,7 +307,7 @@ function Calendar({ trades }) {
       return {
         ...base,
         opacity: 0.24,
-        background: "rgba(8,14,28,0.45)",
+        background: "#171e2c",
       };
     }
 
@@ -318,10 +318,10 @@ function Calendar({ trades }) {
       background: getHeatBackground(day.data.pnl),
       border:
         day.data.pnl > 0
-          ? "1px solid rgba(105,227,143,0.23)"
+          ? "1px solid rgba(121,203,176,0.29)"
           : day.data.pnl < 0
-          ? "1px solid rgba(255,107,107,0.22)"
-          : "1px solid rgba(101,183,255,0.20)",
+          ? "1px solid rgba(237,150,159,0.29)"
+          : "1px solid rgba(130,155,210,0.26)",
       outline:
         selectedDate === day.iso
           ? "2px solid rgba(255,255,255,0.18)"
@@ -396,7 +396,7 @@ function Calendar({ trades }) {
 
             <select value={currentMonthIndex} onChange={handleMonthChange} style={selectStyle}>
               {monthNames.map((month, index) => (
-                <option key={month} value={index} style={{ background: "#0b1526" }}>
+                <option key={month} value={index} style={{ background: "#252e41" }}>
                   {month}
                 </option>
               ))}
@@ -404,7 +404,7 @@ function Calendar({ trades }) {
 
             <select value={currentYear} onChange={handleYearChange} style={selectStyle}>
               {years.map((year) => (
-                <option key={year} value={year} style={{ background: "#0b1526" }}>
+                <option key={year} value={year} style={{ background: "#252e41" }}>
                   {year}
                 </option>
               ))}
@@ -417,7 +417,7 @@ function Calendar({ trades }) {
                 monthlyProfit >= 0
                   ? "rgba(105,227,143,0.14)"
                   : "rgba(255,107,107,0.14)",
-                monthlyProfit >= 0 ? "#69e38f" : "#ff6b6b"
+                monthlyProfit >= 0 ? "#86cdb2" : "#f0a7a7"
               )}
             >
               {monthlyProfit >= 0 ? "+" : "-"}${formatMoney(Math.abs(monthlyProfit))}
@@ -438,37 +438,37 @@ function Calendar({ trades }) {
           }}
         >
           <div style={miniStatCard}>
-            <div style={{ color: "#8ea0c4", fontSize: "12px", fontWeight: "800" }}>Monthly PnL</div>
+            <div style={{ color: "#b1bdd0", fontSize: "12px", fontWeight: "800" }}>Monthly PnL</div>
             <div style={{ ...moneyText, color: getPnlColor(monthlyProfit), fontSize: "20px", fontWeight: "900" }}>
               {monthlyProfit >= 0 ? "+" : "-"}${formatMoney(Math.abs(monthlyProfit))}
             </div>
           </div>
 
           <div style={miniStatCard}>
-            <div style={{ color: "#8ea0c4", fontSize: "12px", fontWeight: "800" }}>Trade Days</div>
+            <div style={{ color: "#b1bdd0", fontSize: "12px", fontWeight: "800" }}>Trade Days</div>
             <div style={{ fontSize: "20px", fontWeight: "900" }}>{monthlyDays}</div>
           </div>
 
           <div style={miniStatCard}>
-            <div style={{ color: "#8ea0c4", fontSize: "12px", fontWeight: "800" }}>Trades</div>
+            <div style={{ color: "#b1bdd0", fontSize: "12px", fontWeight: "800" }}>Trades</div>
             <div style={{ fontSize: "20px", fontWeight: "900" }}>{monthlyTradeCount}</div>
           </div>
 
           <div style={miniStatCard}>
-            <div style={{ color: "#8ea0c4", fontSize: "12px", fontWeight: "800" }}>Best / Worst</div>
+            <div style={{ color: "#b1bdd0", fontSize: "12px", fontWeight: "800" }}>Best / Worst</div>
             <div style={{ fontSize: "14px", fontWeight: "850", lineHeight: 1.5 }}>
-              <span style={{ color: "#69e38f" }}>
+              <span style={{ color: "#86cdb2" }}>
                 +${formatMoney(Math.max(bestDay?.pnl || 0, 0))}
               </span>{" "}
               /{" "}
-              <span style={{ color: "#ff6b6b" }}>
+              <span style={{ color: "#f0a7a7" }}>
                 -${formatMoney(Math.abs(Math.min(worstDay?.pnl || 0, 0)))}
               </span>
             </div>
           </div>
 
           <div style={miniStatCard}>
-            <div style={{ color: "#8ea0c4", fontSize: "12px", fontWeight: "800" }}>Streaks</div>
+            <div style={{ color: "#b1bdd0", fontSize: "12px", fontWeight: "800" }}>Streaks</div>
             <div style={{ fontSize: "14px", fontWeight: "850", lineHeight: 1.5 }}>
               🟢 {bestGreenStreak} / 🔴 {bestRedStreak}
             </div>
@@ -484,12 +484,12 @@ function Calendar({ trades }) {
             marginBottom: "18px",
             padding: "10px",
             borderRadius: "16px",
-            background: "rgba(255,255,255,0.025)",
+            background: "#20283a",
             border: "1px solid rgba(255,255,255,0.06)",
           }}
         >
           {sortedMonthlyDays.length === 0 ? (
-            <div style={{ color: "#8ea0c4", fontSize: "12px", fontWeight: "750" }}>
+            <div style={{ color: "#b1bdd0", fontSize: "12px", fontWeight: "750" }}>
               Add trades to generate monthly performance bars.
             </div>
           ) : (
@@ -623,10 +623,10 @@ function Calendar({ trades }) {
                   background: getHeatBackground(row.summary.pnl),
                   border:
                     row.summary.pnl > 0
-                      ? "1px solid rgba(105,227,143,0.23)"
+                      ? "1px solid rgba(121,203,176,0.29)"
                       : row.summary.pnl < 0
-                      ? "1px solid rgba(255,107,107,0.22)"
-                      : "1px solid rgba(101,183,255,0.20)",
+                      ? "1px solid rgba(237,150,159,0.29)"
+                      : "1px solid rgba(130,155,210,0.26)",
                   boxSizing: "border-box",
                   display: "flex",
                   flexDirection: "column",
@@ -684,7 +684,7 @@ function Calendar({ trades }) {
                 maxHeight: "82vh",
                 overflowY: "auto",
                 background:
-                  "radial-gradient(circle at top right, rgba(139,92,246,0.12), transparent 32%), linear-gradient(180deg, #0b1526, #081222)",
+                  "radial-gradient(ellipse at top right, #302d46, transparent 60%), linear-gradient(155deg, #242d42, #1d2534 80%)",
                 borderRadius: "24px",
                 padding: "20px",
                 border: "1px solid rgba(255,255,255,0.08)",
@@ -704,7 +704,7 @@ function Calendar({ trades }) {
                   <div style={{ fontSize: "23px", fontWeight: "900" }}>
                     {selectedDayData.date}
                   </div>
-                  <div style={{ color: "#8ea0c4", fontSize: "13px", marginTop: "4px" }}>
+                  <div style={{ color: "#b1bdd0", fontSize: "13px", marginTop: "4px" }}>
                     {selectedDayData.trades} trades · W {selectedDayData.wins} / L{" "}
                     {selectedDayData.losses} / BE {selectedDayData.be}
                   </div>
@@ -713,7 +713,7 @@ function Calendar({ trades }) {
                 <button
                   onClick={() => setIsModalOpen(false)}
                   style={{
-                    background: "rgba(255,255,255,0.05)",
+                    background: "#29334a",
                     border: "1px solid rgba(255,255,255,0.08)",
                     borderRadius: "12px",
                     padding: "7px 12px",
@@ -747,7 +747,7 @@ function Calendar({ trades }) {
                     <div
                       key={trade.id}
                       style={{
-                        background: "rgba(11,21,38,0.82)",
+                        background: "#232b3e",
                         border: "1px solid rgba(148,163,184,0.10)",
                         borderRadius: "16px",
                         padding: "14px",

@@ -95,7 +95,7 @@ function TradeDatePicker({ value, onChange, style }) {
         <section id="trade-date-calendar" aria-label="Trade date calendar" style={{
           position: "absolute", left: 0, top: "calc(100% + 8px)", zIndex: 20,
           width: 282, maxWidth: "min(calc(100vw - 56px), max(100%, 220px))",
-          padding: 12, boxSizing: "border-box", background: "#101b30",
+          padding: 12, boxSizing: "border-box", background: "#1b2334",
           border: "1px solid #3a4668", borderRadius: 14, color: "#edf0ff",
           boxShadow: "0 16px 40px rgba(0,0,0,.48)",
         }}>
@@ -108,7 +108,7 @@ function TradeDatePicker({ value, onChange, style }) {
                 value={year}
                 onChange={(event) => setMonth(new Date(Number(event.target.value), monthIndex, 1))}
                 style={{
-                  ...calendarButton, colorScheme: "dark", background: "#192542",
+                  ...calendarButton, colorScheme: "dark", background: "#28324a",
                   borderColor: "#3a4668", fontSize: 13, fontWeight: 700, padding: "0 4px",
                 }}
               >
@@ -136,7 +136,7 @@ function TradeDatePicker({ value, onChange, style }) {
                   style={{
                     ...calendarButton,
                     gridColumnStart: index === 0 ? day.getDay() + 1 : undefined,
-                    background: key === value ? "#6748bb" : "transparent",
+                    background: key === value ? "#534a76" : "transparent",
                     borderColor: key === todayKey ? "#b7a5fa" : "transparent",
                   }}
                 >
@@ -252,7 +252,7 @@ function WeeklyMistakeReview({ trades, card, softCard, inputStyle, onOpenTrade }
                   </p>}
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {tagged.map((trade) => (
-                      <button key={trade.id} type="button" style={{ ...controlStyle, background: "#192542" }} onClick={() => onOpenTrade(trade.id)}>
+                      <button key={trade.id} type="button" style={{ ...controlStyle, background: "#28324a" }} onClick={() => onOpenTrade(trade.id)}>
                         {trade.tradeDate} · {trade.asset} · {trade.direction}{trade.entryTime && ` · ${trade.entryTime}`}
                       </button>
                     ))}
@@ -354,16 +354,16 @@ const uploadImage = async () => {
 };
 
   const card = {
-    background: "linear-gradient(180deg, rgba(10,22,40,0.96), rgba(8,18,34,0.98))",
-    border: "1px solid rgba(107,123,160,0.16)",
+    background: "linear-gradient(155deg, #242d42, #1d2534 76%)",
+    border: "1px solid #364258",
     borderRadius: "20px",
     padding: "18px",
     boxShadow: "0 10px 30px rgba(0,0,0,0.22)",
   };
 
   const softCard = {
-    background: "rgba(11,21,38,0.72)",
-    border: "1px solid rgba(148,163,184,0.1)",
+    background: "#232b3e",
+    border: "1px solid #364258",
     borderRadius: "14px",
     padding: "14px",
   };
@@ -372,8 +372,8 @@ const uploadImage = async () => {
     width: "100%",
     padding: "12px 14px",
     borderRadius: "14px",
-    border: "1px solid rgba(113,133,172,0.24)",
-    background: "#091323",
+    border: "1px solid #53617b",
+    background: "#171e2c",
     color: "white",
     boxSizing: "border-box",
     outline: "none",
@@ -382,7 +382,7 @@ const uploadImage = async () => {
   };
 
   const labelStyle = {
-    color: "#8ea0c4",
+    color: "#b1bdd0",
     fontSize: "12px",
     marginBottom: "6px",
     fontWeight: "700",
@@ -401,11 +401,11 @@ const uploadImage = async () => {
 
   const filterButton = (active) => ({
     border: active
-      ? "1px solid rgba(139,92,246,0.35)"
-      : "1px solid rgba(148,163,184,0.16)",
+      ? "1px solid #756a9a"
+      : "1px solid #465472",
     background: active
-      ? "linear-gradient(135deg, rgba(139,92,246,0.28), rgba(78,161,255,0.22))"
-      : "rgba(11,21,38,0.7)",
+      ? "linear-gradient(135deg, #3c3658, #333e59)"
+      : "#222b3e",
     color: "white",
     padding: "10px 14px",
     borderRadius: "999px",
@@ -1002,7 +1002,7 @@ setCommission(String(trade.commission ?? ""));
   return (
   <div onPaste={handlePaste}>
       <div style={{ marginBottom: "20px" }}>
-        <div style={{ color: "#8ea0c4", fontSize: "14px", marginBottom: "6px" }}>
+        <div style={{ color: "#b1bdd0", fontSize: "14px", marginBottom: "6px" }}>
           Execution tracking and AI-assisted review
         </div>
         <h1 style={{ margin: 0, fontSize: "40px" }}>
@@ -1132,7 +1132,7 @@ setCommission(String(trade.commission ?? ""));
                   padding: "8px 12px",
                   borderRadius: "999px",
                   cursor: "pointer",
-                  background: mistakes.includes(m) ? "rgba(255,91,91,0.2)" : "#0b1526",
+                  background: mistakes.includes(m) ? "rgba(255,91,91,0.2)" : "#1b2434",
                   border: "1px solid rgba(148,163,184,0.2)",
                   fontSize: "12px",
                   fontWeight: "600",
@@ -1168,10 +1168,10 @@ setCommission(String(trade.commission ?? ""));
                     cursor: "pointer",
                     background: checklist[item.key]
                       ? "rgba(89,226,124,0.18)"
-                      : "rgba(11,21,38,0.72)",
+                      : "#232b3e",
                     border: checklist[item.key]
                       ? "1px solid rgba(89,226,124,0.35)"
-                      : "1px solid rgba(148,163,184,0.16)",
+                      : "1px solid #465472",
                     color: checklist[item.key] ? "#b6ffca" : "#d8e3f7",
                     fontSize: "14px",
                     fontWeight: "800",
@@ -1188,7 +1188,7 @@ setCommission(String(trade.commission ?? ""));
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             style={{
-              background: isDragging ? "#122342" : "rgba(11,21,38,0.78)",
+              background: isDragging ? "#323d56" : "#20293c",
               border: isDragging ? "2px solid #60a5fa" : "2px dashed rgba(148,163,184,0.2)",
               borderRadius: "16px",
               padding: "18px",
@@ -1197,7 +1197,7 @@ setCommission(String(trade.commission ?? ""));
             }}
           >
             <div style={{ fontWeight: "800", marginBottom: "6px" }}>Drag & Drop image here</div>
-            <div style={{ color: "#8ea0c4", fontSize: "13px", marginBottom: "10px" }}>
+            <div style={{ color: "#b1bdd0", fontSize: "13px", marginBottom: "10px" }}>
               Click to upload, drag images here, or paste with Ctrl+V
             </div>
             <input
@@ -1260,11 +1260,11 @@ setCommission(String(trade.commission ?? ""));
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
             {saveError && <div role="alert" style={{ color: "#fca5a5" }}>{saveError}</div>}
-            <button onClick={handleSave} style={TinyButton("linear-gradient(135deg, rgba(139,92,246,0.95), rgba(78,161,255,0.9))")}>
+            <button onClick={handleSave} style={TinyButton("linear-gradient(135deg, #564875, #3c5074)")}>
               {editingId ? "Update Trade" : "Save Trade"}
             </button>
 
-            <button onClick={resetForm} style={TinyButton("#162237", "white")}>
+            <button onClick={resetForm} style={TinyButton("#2a344b", "white")}>
               Clear
             </button>
           </div>
@@ -1305,7 +1305,7 @@ setCommission(String(trade.commission ?? ""));
         <button style={filterButton(filter === "LOSS")} onClick={() => setFilter("LOSS")}>Losses</button>
 
         <div style={{ marginLeft: "auto" }}>
-          <button onClick={exportCSV} style={TinyButton("#6ddf7f", "#062612")}>
+          <button onClick={exportCSV} style={TinyButton("#a5d8c6", "#172a24")}>
             Export CSV
           </button>
         </div>
@@ -1329,7 +1329,7 @@ setCommission(String(trade.commission ?? ""));
               style={{
                 fontSize: "28px",
                 fontWeight: "900",
-                color: summary.totalProfit >= 0 ? "#59e27c" : "#ff6b6b",
+                color: summary.totalProfit >= 0 ? "#86cdb2" : "#f0a7a7",
               }}
             >
               {summary.totalProfit >= 0 ? "+" : ""}${formatMoney(summary.totalProfit)}
@@ -1349,10 +1349,10 @@ setCommission(String(trade.commission ?? ""));
                 fontWeight: "900",
                 color:
                   disciplineScore >= 80
-                    ? "#59e27c"
+                    ? "#86cdb2"
                     : disciplineScore >= 50
                     ? "#ffd278"
-                    : "#ff6b6b",
+                    : "#f0a7a7",
               }}
             >
               {disciplineScore.toFixed(0)}%
@@ -1380,10 +1380,10 @@ setCommission(String(trade.commission ?? ""));
           const isExpanded = expandedTradeId === trade.id;
           const profitColor =
             Number(trade.profit || 0) > 0
-              ? "#59e27c"
+              ? "#86cdb2"
               : Number(trade.profit || 0) < 0
-              ? "#ff6b6b"
-              : "#64b5ff";
+              ? "#f0a7a7"
+              : "#a5b9e6";
 
           return (
             <div key={trade.id} id={`journal-trade-${trade.id}`} style={{ ...card, borderLeft: `4px solid ${profitColor}` }}>
@@ -1405,16 +1405,16 @@ setCommission(String(trade.commission ?? ""));
                         borderRadius: "999px",
                         background:
                           trade.direction === "Long"
-                            ? "rgba(89,226,124,0.16)"
+                            ? "rgba(121,203,176,0.16)"
                             : trade.direction === "Short"
-                            ? "rgba(255,107,107,0.16)"
-                            : "rgba(100,181,255,0.18)",
+                            ? "rgba(237,150,159,0.16)"
+                            : "rgba(130,155,210,0.18)",
                         color:
                           trade.direction === "Long"
-                            ? "#59e27c"
+                            ? "#86cdb2"
                             : trade.direction === "Short"
-                            ? "#ff8b8b"
-                            : "#64b5ff",
+                            ? "#f0a7a7"
+                            : "#a5b9e6",
                         fontSize: "12px",
                         fontWeight: "800",
                       }}
@@ -1451,7 +1451,7 @@ setCommission(String(trade.commission ?? ""));
                 </div>
 
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  <button onClick={() => toggleExpandedTrade(trade.id)} style={TinyButton("#162237", "white")}>
+                  <button onClick={() => toggleExpandedTrade(trade.id)} style={TinyButton("#2a344b", "white")}>
                     {isExpanded ? "Hide" : "View"}
                   </button>
 
@@ -1489,14 +1489,14 @@ setCommission(String(trade.commission ?? ""));
 
                     <div style={softCard}>
                       <div style={labelStyle}>R Multiple</div>
-                      <div style={{ fontSize: "18px", fontWeight: "800", color: Number(trade.rMultiple || 0) >= 0 ? "#59e27c" : "#ff6b6b" }}>
+                      <div style={{ fontSize: "18px", fontWeight: "800", color: Number(trade.rMultiple || 0) >= 0 ? "#86cdb2" : "#f0a7a7" }}>
                         {Number(trade.rMultiple || 0).toFixed(2)}R
                       </div>
                     </div>
                   </div>
 
                   <div style={softCard}>
-                    <div style={{ color: "#8ea0c4", fontSize: "12px", marginBottom: "8px" }}>
+                    <div style={{ color: "#b1bdd0", fontSize: "12px", marginBottom: "8px" }}>
                       Pre-Trade Checklist
                     </div>
 
@@ -1510,7 +1510,7 @@ setCommission(String(trade.commission ?? ""));
 
     {trade.notes ? (
   <div style={softCard}>
-    <div style={{ color: "#8ea0c4", fontSize: "12px", marginBottom: "8px" }}>
+    <div style={{ color: "#b1bdd0", fontSize: "12px", marginBottom: "8px" }}>
       Notes
     </div>
 
@@ -1553,17 +1553,17 @@ setCommission(String(trade.commission ?? ""));
 
                   {typeof trade.aiCoachScore === "number" ? (
                     <div style={softCard}>
-                      <div style={{ color: "#8ea0c4", fontSize: "12px", marginBottom: "8px" }}>AI Coach Score</div>
+                      <div style={{ color: "#b1bdd0", fontSize: "12px", marginBottom: "8px" }}>AI Coach Score</div>
                       <div
                         style={{
                           fontSize: "24px",
                           fontWeight: "900",
                           color:
                             trade.aiCoachScore >= 8
-                              ? "#59e27c"
+                              ? "#86cdb2"
                               : trade.aiCoachScore >= 6
                               ? "#ffd278"
-                              : "#ff8b8b",
+                              : "#f0a7a7",
                         }}
                       >
                         {trade.aiCoachScore}/10
@@ -1573,7 +1573,7 @@ setCommission(String(trade.commission ?? ""));
 
                   {trade.mistakes?.length > 0 ? (
                     <div style={softCard}>
-                      <div style={{ color: "#8ea0c4", fontSize: "12px", marginBottom: "8px" }}>Mistakes</div>
+                      <div style={{ color: "#b1bdd0", fontSize: "12px", marginBottom: "8px" }}>Mistakes</div>
 
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                         {trade.mistakes.map((m, i) => (
@@ -1598,7 +1598,7 @@ setCommission(String(trade.commission ?? ""));
 
                  {trade.images && trade.images.length > 0 && (
   <div style={softCard}>
-    <div style={{ color: "#8ea0c4", fontSize: "12px", marginBottom: "8px" }}>
+    <div style={{ color: "#b1bdd0", fontSize: "12px", marginBottom: "8px" }}>
       Screenshots
     </div>
 
