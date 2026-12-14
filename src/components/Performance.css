@@ -1,0 +1,61 @@
+.ej-performance {
+  --panel: #1b2028; --surface: #171b22; --line: #343c48;
+  --ink: #edf0f5; --muted: #abb6c5; --accent: #a7b9ff;
+  --up: #86cdb2; --down: #f0a7a7;
+  color: var(--ink); color-scheme: dark;
+  display: grid; gap: 16px; min-width: 0;
+  font-family: Inter, system-ui, sans-serif;
+}
+.ej-performance *, .ej-performance *::before, .ej-performance *::after { box-sizing: border-box; }
+.ej-performance h1, .ej-performance h2, .ej-performance p, .ej-performance dl { margin: 0; }
+.ej-performance h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.04em; line-height: 1.15; }
+.ej-performance h2 { font-size: 16px; font-weight: 650; }
+.ej-performance small, .ej-performance p, .ej-performance dt, .ej-performance th { color: var(--muted); }
+.ej-performance .ej-head, .ej-performance .ej-panel-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.ej-performance .ej-head { align-items: flex-end; padding: 6px 0; }
+.ej-performance .ej-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.ej-performance label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.ej-performance select, .ej-performance input, .ej-performance button {
+  font: inherit; color: var(--ink); background: #242b36; border: 1px solid #485466;
+  border-radius: 8px; padding: 7px 10px; min-height: 36px; max-width: 100%;
+}
+.ej-performance button { cursor: pointer; }
+.ej-performance button:hover { background: #303b4b; }
+.ej-performance button:focus-visible, .ej-performance select:focus-visible,
+.ej-performance input:focus-visible, .ej-performance summary:focus-visible,
+.ej-performance a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ej-performance button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ej-performance .ej-metrics { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; }
+.ej-performance .ej-box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: clamp(12px, 2vw, 18px); min-width: 0; }
+.ej-performance dt { font-size: 12px; }
+.ej-performance dd { margin: 3px 0; font-size: clamp(18px, 2.3vw, 28px); font-weight: 680; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.ej-performance dd, .ej-performance td, .ej-performance .ej-calendar { font-variant-numeric: tabular-nums; }
+.ej-performance .ej-up { color: var(--up); }
+.ej-performance .ej-down { color: var(--down); }
+.ej-performance .ej-split { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 16px; }
+.ej-performance .ej-chart { height: 260px; min-width: 0; padding-top: 14px; }
+.ej-performance .ej-empty { padding: 20px 0 4px; }
+.ej-performance .ej-calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; margin-top: 12px; }
+.ej-performance .ej-calendar small { text-align: center; }
+.ej-performance .ej-date {
+  display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 48px;
+  padding: 5px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 6px;
+  text-align: left; font-size: 11px; overflow-wrap: anywhere;
+}
+.ej-performance .ej-calendar button { color: var(--ink); }
+.ej-performance .ej-table { overflow: auto; margin-top: 8px; }
+.ej-performance table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
+.ej-performance td, .ej-performance th { padding: 9px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.ej-performance tbody tr:last-child td { border-bottom: 0; }
+.ej-performance .ej-trade { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ej-performance .ej-trade:last-child { border-bottom: 0; }
+.ej-performance summary { cursor: pointer; }
+.ej-performance .ej-images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ej-performance .ej-images img { width: 100px; height: 65px; border-radius: 6px; object-fit: cover; }
+.ej-performance .ej-notes { color: var(--muted); overflow-wrap: anywhere; margin-top: 6px; }
+.ej-performance .ej-account { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; }
+@media (max-width: 1100px) { .ej-performance .ej-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 900px) { .ej-performance .ej-split { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 540px) { .ej-performance .ej-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }

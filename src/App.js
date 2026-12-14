@@ -1066,6 +1066,7 @@ fontSize: "14px",
         {activeTab === "dashboard" && (
           <>
             <Dashboard
+  key={activeJournal}
   trades={filteredTrades}
   startingBalance={startingBalance}
   setJournals={setJournals}
@@ -1087,7 +1088,7 @@ fontSize: "14px",
         )}
 
         {activeTab === "analytics" && (
-  <Analytics trades={filteredTrades} />
+  <Analytics key={activeJournal} trades={filteredTrades} startingBalance={startingBalance} />
 )}
 
         {activeTab === "calendar" && <Calendar trades={filteredTrades} />}
