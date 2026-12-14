@@ -99,11 +99,13 @@
 .ej-performance .ej-log { margin-top: 6px; color: #172a24; background: #a5d8c6; border-color: transparent; font-weight: 680; }
 .ej-performance .ej-log:hover { background: #bce8d8; }
 .ej-performance .ej-metrics { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.ej-performance .ej-metrics.ej-metrics-empty { grid-template-columns: repeat(5,minmax(0,1fr)); }
+@media (max-width: 1100px) { .ej-performance .ej-metrics.ej-metrics-empty { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 .ej-performance .ej-metrics .ej-box { border-radius: 10px; padding: 11px 14px; }
 @media (max-width: 850px) {
   .ej-performance .ej-overview { grid-template-columns: minmax(0,1fr); }
   .ej-performance .ej-overview > .ej-box { border-left: 0; border-top: 1px solid #35464a; }
-  .ej-performance .ej-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ej-performance .ej-metrics, .ej-performance .ej-metrics.ej-metrics-empty { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 680px) {
   .ej-shell { grid-template-columns: minmax(0,1fr); }

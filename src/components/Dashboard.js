@@ -254,12 +254,13 @@ export default function Dashboard({ trades, startingBalance, setJournals, active
         </div>
         {series.length > 0 && <PerformanceChart data={series} title={isAccountSeries ? "End-of-day equity" : "Cumulative net P&L"} />}
       </section>
-      {stats.count > 0 && <dl className="ej-metrics">
+      <dl className={stats.count ? "ej-metrics" : "ej-metrics ej-metrics-empty"}>
+        {stats.count === 0 && <Metric name="Net P&L" value={money(null)} detail="0 closed trades" />}
         <Metric name="Win rate" value={percent(stats.winRate)} detail={`${stats.wins} W / ${stats.losses} L / ${stats.breakeven} BE`} />
         <Metric name="Profit factor" value={factor(stats.profitFactor)} detail="Net winners / net losers" />
         <Metric name="Expectancy" value={money(stats.expectancy)} className={tone(stats.expectancy)} detail="Net P&L per trade" />
         <Metric name="Max drawdown" value={money(series.length ? stats.drawdown : null)} detail="Peak to trough · dated trades" />
-      </dl>}
+      </dl>
       {series.length > 0 && <PerformanceChart data={series} title="Daily net P&L" bars onSelect={selectDay} />}
       {undated > 0 && <small>{undated} undated trades count toward cash totals. Dated charts use trades with a recorded date.</small>}
       {analytics && stats.count > 0 && <Breakdown trades={filtered} setup={setup} />}
