@@ -59,10 +59,10 @@ function PerformanceChart({ data, bars, title, onSelect }) {
               ) : (
                 <>
                   <defs><linearGradient id="ejBalanceFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#a7b9ff" stopOpacity={0.26} />
-                    <stop offset="100%" stopColor="#a7b9ff" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#8fcfbc" stopOpacity={0.26} />
+                    <stop offset="100%" stopColor="#8fcfbc" stopOpacity={0.02} />
                   </linearGradient></defs>
-                  <Area dataKey={field} type="monotone" stroke="#a7b9ff" strokeWidth={2} fill="url(#ejBalanceFill)" isAnimationActive={false} dot={data.length === 1} />
+                  <Area dataKey={field} type="monotone" stroke="#8fcfbc" strokeWidth={2} fill="url(#ejBalanceFill)" isAnimationActive={false} dot={data.length === 1} />
                 </>
               )}
             </Chart>
@@ -190,7 +190,7 @@ function Breakdown({ trades, setup }) {
   );
 }
 
-export default function Dashboard({ trades, startingBalance, setJournals, activeJournal, analytics = false }) {
+export default function Dashboard({ trades, startingBalance, setJournals, activeJournal, onLogTrade, analytics = false }) {
   const [period, setPeriod] = useState("All time");
   const [asset, setAsset] = useState("");
   const [setup, setSetup] = useState("");
@@ -215,6 +215,7 @@ export default function Dashboard({ trades, startingBalance, setJournals, active
   const series = Array.from(stats.days.values(), (day) => ({ ...day, balance: base + day.running }));
   const activeDay = stats.days.has(selectedDay) ? selectedDay : series.at(-1)?.day;
   const displayMonth = calendarMonth || (activeDay ? dateOf(activeDay) : dateOf(today));
+  const journalEquity = opening + records.reduce((sum, trade) => sum + trade.pnl, 0);
   const undated = filtered.filter((trade) => !trade.day).length;
 
   function selectDay(day) {
@@ -244,24 +245,29 @@ export default function Dashboard({ trades, startingBalance, setJournals, active
           </select></label>
         </div>
       </header>
-      <dl className="ej-metrics">
-        <Metric name="Net P&L" value={money(stats.count ? stats.pnl : null)} className={tone(stats.pnl)} detail={`${stats.count} closed trades`} />
+      <section className="ej-overview" aria-label="Performance overview">
+        <div className="ej-overview-number">
+          <small>{stats.count ? "Net P&L" : "Journal equity"}</small>
+          <strong className={stats.count ? tone(stats.pnl) : ""}>{money(stats.count ? stats.pnl : journalEquity)}</strong>
+          {stats.count ? <span>{stats.count} closed trades</span> : <p>{records.length ? "No trades match these filters." : "Your first logged trade starts the performance history."}</p>}
+          {onLogTrade && !records.length && <button type="button" className="ej-log" onClick={onLogTrade}>Log a trade <span aria-hidden="true">↗</span></button>}
+        </div>
+        {series.length > 0 && <PerformanceChart data={series} title={isAccountSeries ? "End-of-day equity" : "Cumulative net P&L"} />}
+      </section>
+      {stats.count > 0 && <dl className="ej-metrics">
         <Metric name="Win rate" value={percent(stats.winRate)} detail={`${stats.wins} W / ${stats.losses} L / ${stats.breakeven} BE`} />
         <Metric name="Profit factor" value={factor(stats.profitFactor)} detail="Net winners / net losers" />
         <Metric name="Expectancy" value={money(stats.expectancy)} className={tone(stats.expectancy)} detail="Net P&L per trade" />
         <Metric name="Max drawdown" value={money(series.length ? stats.drawdown : null)} detail="Peak to trough · dated trades" />
-      </dl>
-      <div className="ej-split">
-        <PerformanceChart data={series} title={isAccountSeries ? "End-of-day equity" : "Cumulative net P&L"} />
-        <PerformanceChart data={series} title="Daily net P&L" bars onSelect={selectDay} />
-      </div>
+      </dl>}
+      {series.length > 0 && <PerformanceChart data={series} title="Daily net P&L" bars onSelect={selectDay} />}
       {undated > 0 && <small>{undated} undated trades count toward cash totals. Dated charts use trades with a recorded date.</small>}
-      {analytics && <Breakdown trades={filtered} setup={setup} />}
+      {analytics && stats.count > 0 && <Breakdown trades={filtered} setup={setup} />}
       <div className="ej-split">
         <TradingCalendar days={stats.days} month={displayMonth} onMonthChange={setCalendarMonth} selectedDay={activeDay} onSelect={selectDay} />
-        <TradeDay day={activeDay} entry={stats.days.get(activeDay)} />
+        {series.length > 0 && <TradeDay day={activeDay} entry={stats.days.get(activeDay)} />}
       </div>
-      {!analytics && <Breakdown trades={filtered} setup={setup} />}
+      {!analytics && stats.count > 0 && <Breakdown trades={filtered} setup={setup} />}
       <div className="ej-box ej-account">
         {setJournals && <label>Starting balance
           <input type="number" step="any" value={startingBalance}
@@ -273,7 +279,7 @@ export default function Dashboard({ trades, startingBalance, setJournals, active
             }}
           />
         </label>}
-        <small>Journal equity <strong>{money(opening + records.reduce((sum, trade) => sum + trade.pnl, 0))}</strong></small>
+        <small>Journal equity <strong>{money(journalEquity)}</strong></small>
         <small>Fees <strong>{money(stats.fees)}</strong></small>
         <small>Average R <strong>{rValue(stats.avgR)}</strong> ({stats.rCount} with R)</small>
         <small>Best trade <strong>{money(stats.best)}</strong></small>
